@@ -39,9 +39,9 @@ def results_dir(cfg: dict) -> Path:
 def resolve_tracking_uri(uri: str) -> str:
     """Make a relative sqlite URI absolute, relative to this project folder.
 
-    `sqlite:///mlflow.db` then points at RL_Mlflow/mlflow.db no matter which
+    `sqlite:///mlflow.db` then points at <repo root>/mlflow.db no matter which
     directory the scripts are launched from, which is also the file that
-    `mlflow ui --backend-store-uri sqlite:///mlflow.db` opens from RL_Mlflow/.
+    `mlflow ui --backend-store-uri sqlite:///mlflow.db` opens from the repo root.
     """
     prefix = "sqlite:///"
     if uri.startswith(prefix):
@@ -66,7 +66,7 @@ def setup_mlflow(cfg: dict, create: bool = True) -> str:
         exp_id = mlflow.create_experiment(
             name,
             artifact_location=artifact_root.as_uri(),
-            tags={"env": cfg["env"]["id"], "project": "RL_Mlflow"},
+            tags={"env": cfg["env"]["id"], "project": "MLOps_Lab5"},
         )
     else:
         exp_id = exp.experiment_id

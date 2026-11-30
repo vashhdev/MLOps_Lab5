@@ -299,7 +299,7 @@ def update_registry(cfg: dict, exp_id: str, parent_id: str, client: MlflowClient
         },
     )
     client.update_registered_model(
-        name, description=f"Best {cfg['env']['id']} policy from the RL_Mlflow sweeps "
+        name, description=f"Best {cfg['env']['id']} policy from the RL sweeps "
                           f"(pyfunc: observation DataFrame in, actions out). @{champ_alias} = current best.",
     )
     client.set_registered_model_tag(name, "env", cfg["env"]["id"])

@@ -1,6 +1,6 @@
 """Drive an environment through the MLflow REST scoring server.
 
-Start the server in another terminal first (from RL_Mlflow/, venv active):
+Start the server in another terminal first (from the repo root, venv active):
 
     # PowerShell
     $env:MLFLOW_TRACKING_URI = "sqlite:///mlflow.db"
