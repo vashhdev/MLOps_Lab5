@@ -1,0 +1,81 @@
+# Optional second environment: LunarLander-v3 (needs `pip install "gymnasium[box2d]"`).
+#     python train.py    --config config_lunarlander.yaml
+#     python compare.py  --config config_lunarlander.yaml
+#     python evaluate.py --config config_lunarlander.yaml
+# Same scripts, separate experiment, registered model and results folder.
+# Budget: 4 runs x 500k steps took ~12 minutes on CPU and 2 of the 4 runs passed
+# the "solved" mark (mean eval reward >= 200). A first try with 300k steps and
+# batch_size 256 (sweep lunarlander-grid-v1) stayed below 0. Set seeds: [0] to
+# halve the time.
+
+experiment_name: rl-lunarlander-sweep
+sweep_name: lunarlander-grid-v2
+
+tracking_uri: sqlite:///mlflow.db
+artifact_location: mlruns
+results_dir: results/lunarlander
+
+registry:
+  model_name: lunarlander-policy
+  champion_alias: champion
+  challenger_alias: challenger
+
+env:
+  id: LunarLander-v3
+  observation_names: [x, y, vx, vy, angle, angular_velocity, left_leg_contact, right_leg_contact]
+
+seeds: [0, 1]
+torch_threads: 1
+
+evaluation:
+  n_episodes: 20
+  n_envs: 4
+  seed: 10000
+  deterministic: true
+
+logging:
+  rolling_window: 20
+  flush_every: 500
+
+gif:
+  seed: 42
+  max_steps: 1000
+  frame_skip: 2
+  downscale: 2
+  fps: 25
+
+algorithms:
+  PPO:
+    enabled: true
+    total_timesteps: 500000
+    n_envs: 16
+    log_interval: 1
+    fixed:
+      n_steps: 1024
+      batch_size: 64
+      n_epochs: 4
+      gae_lambda: 0.98
+      gamma: 0.999
+      ent_coef: 0.01
+    grid:
+      learning_rate: [0.0003, 0.001]
+
+  DQN:
+    enabled: false          # ~10x slower than PPO here; enable for a longer sweep
+    total_timesteps: 300000
+    n_envs: 1
+    log_interval: 10
+    fixed:
+      buffer_size: 50000
+      learning_starts: 0
+      batch_size: 128
+      gamma: 0.99
+      train_freq: 4
+      gradient_steps: -1
+      target_update_interval: 250
+      exploration_fraction: 0.12
+      exploration_final_eps: 0.1
+      policy_kwargs:
+        net_arch: [256, 256]
+    grid:
+      learning_rate: [0.00063]

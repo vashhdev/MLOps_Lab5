@@ -1,0 +1,85 @@
+# Sweep configuration for the RL + MLflow lab.
+# Every value here is logged to MLflow (the whole file is attached to the
+# sweep's parent run as an artifact), so a run can always be traced back to
+# the exact config that produced it.
+
+experiment_name: rl-cartpole-sweep
+sweep_name: cartpole-grid-v1
+
+# Local tracking: SQLite backend (needed for the Model Registry) and a local
+# artifact store. Relative paths resolve against this folder.
+tracking_uri: sqlite:///mlflow.db
+artifact_location: mlruns
+results_dir: results      # where compare.py / evaluate.py write tables, plots and the replay GIF
+
+registry:
+  model_name: cartpole-policy
+  champion_alias: champion
+  challenger_alias: challenger   # set on a sweep winner that did not beat the champion
+
+env:
+  id: CartPole-v1
+  # Column names for the pyfunc model's input DataFrame (one per observation dim).
+  observation_names: [cart_position, cart_velocity, pole_angle, pole_angular_velocity]
+
+seeds: [0, 1]
+torch_threads: 1          # tiny MLPs train faster on one CPU thread
+
+evaluation:
+  n_episodes: 20
+  n_envs: 4               # episodes are spread over parallel envs
+  seed: 10000             # same seed for every run, so all runs face the same 20 episodes
+  deterministic: true
+
+logging:
+  rolling_window: 20      # rolling mean over the last N training episodes
+  flush_every: 500        # buffered metrics are written with one log_batch call per N points
+
+gif:
+  seed: 42
+  max_steps: 500
+  frame_skip: 2           # keep every 2nd frame
+  downscale: 2            # 600x400 -> 300x200
+  fps: 25                 # CartPole runs at 50 fps, so frame_skip 2 plays back in real time
+
+# Each algorithm: settings shared by every run (`fixed`) and the hyperparameter
+# grid (`grid`, every list is swept, cartesian product). Any SB3 constructor
+# argument can go in either block, e.g. move n_steps (PPO) or buffer_size (DQN)
+# into `grid` as a list to sweep it as well.
+# total_timesteps can be overridden for all algorithms with --total-timesteps.
+algorithms:
+  PPO:
+    enabled: true
+    total_timesteps: 50000
+    n_envs: 8
+    log_interval: 1
+    fixed:
+      n_steps: 32
+      batch_size: 256
+      n_epochs: 20
+      gae_lambda: 0.8
+      ent_coef: 0.0
+      clip_range: 0.2
+    grid:
+      learning_rate: [0.0003, 0.001]
+      gamma: [0.98, 0.99]
+
+  DQN:
+    enabled: true
+    total_timesteps: 50000
+    n_envs: 1
+    log_interval: 10
+    fixed:
+      buffer_size: 100000
+      learning_starts: 1000
+      batch_size: 64
+      train_freq: 256
+      gradient_steps: 128
+      target_update_interval: 10
+      exploration_fraction: 0.16
+      exploration_final_eps: 0.04
+      policy_kwargs:
+        net_arch: [256, 256]
+    grid:
+      learning_rate: [0.001, 0.0023]
+      gamma: [0.98, 0.99]

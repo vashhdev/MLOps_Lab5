@@ -1,0 +1,15 @@
+# Pinned versions used for the results in README.md (Python 3.11, Windows 11, CPU only).
+mlflow==3.18.0
+stable-baselines3==2.9.2
+gymnasium[classic-control]==1.4.0  # classic-control extra = pygame-ce, needed for rgb_array rendering (GIFs)
+torch==2.15.0                      # pulled in by stable-baselines3, pinned for reproducibility
+imageio==2.38.2
+matplotlib==3.11.2
+pandas==3.1.1
+numpy==2.4.6
+pyyaml==6.0.4
+requests==2.34.2                   # serve_client.py
+
+# Optional second environment (LunarLander-v3, config_lunarlander.yaml):
+#   pip install "gymnasium[box2d]==1.4.0"
+# Box2D 2.3.10 ships a prebuilt Windows wheel for Python 3.11, so no compiler or swig is needed.
